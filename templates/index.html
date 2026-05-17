@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Interview | تدرب على مقابلات العمل بذكاء</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hero {
+            padding: 100px 0;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(26,86,166,0.05) 0%, rgba(255,140,0,0.05) 100%);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        .hero p {
+            font-size: 1.25rem;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            color: var(--text-muted);
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .features {
+            padding: 80px 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .feature-card {
+            text-align: center;
+            padding: 40px 20px;
+            transition: var(--transition);
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+        .feature-icon {
+            font-size: 40px;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo" style="text-decoration: none; display: inline-flex; align-items: center; direction: ltr; gap: 6px;">
+                <i class="fa-solid fa-laptop-code"></i> <span style="color: var(--text-dark); font-weight: 800;">Smart</span> <span style="color: var(--primary);">Interview</span>
+            </a>
+            <div class="nav-links">
+                <a href="/login" class="btn btn-outline">تسجيل الدخول</a>
+                <a href="/register" class="btn btn-primary">ابدأ مجاناً <i class="fa-solid fa-arrow-left"></i></a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="container">
+            <h1>اكسر حاجز الخوف.<br>وتدرب على مقابلتك القادمة بذكاء.</h1>
+            <p>منصة متكاملة تحاكي مقابلات العمل الحقيقية حسب تخصصك. سجل إجاباتك، احصل على تقييم فوري، وارفع فرص قبولك في وظيفة أحلامك.</p>
+            <div class="hero-buttons">
+                <a href="/register" class="btn btn-primary btn-lg"><i class="fa-solid fa-rocket"></i> ابدأ تجربتك الآن</a>
+                <a href="#how-it-works" class="btn btn-outline btn-lg"><i class="fa-solid fa-play"></i> كيف تعمل المنصة؟</a>
+            </div>
+        </div>
+    </header>
+
+    <section class="container" id="how-it-works">
+        <div class="features">
+            <div class="card feature-card">
+                <i class="fa-solid fa-bullseye feature-icon"></i>
+                <h3>أسئلة مخصصة</h3>
+                <p>أسئلة دقيقة ومختارة بعناية بناءً على تخصصك الأكاديمي والمهني.</p>
+            </div>
+            <div class="card feature-card">
+                <i class="fa-solid fa-video feature-icon"></i>
+                <h3>محاكاة واقعية</h3>
+                <p>سجل إجاباتك بالفيديو مع مؤقت زمني لتعيش جو المقابلة الحقيقي.</p>
+            </div>
+            <div class="card feature-card">
+                <i class="fa-solid fa-chart-line feature-icon"></i>
+                <h3>تقييم وملاحظات</h3>
+                <p>احصل على تقييم شامل لأدائك مع نصائح عملية لتحسين لغة الجسد والثقة.</p>
+            </div>
+        </div>
+    </section>
+
+    <script src="{{ url_for('static', filename='js/global.js') }}"></script>
+</body>
+</html>

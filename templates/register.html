@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء حساب - Smart Interview</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            text-align: center;
+        }
+        .auth-header {
+            margin-bottom: 30px;
+        }
+        .auth-header h2 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-top: 10px;
+        }
+        .auth-header p {
+            font-size: 14px;
+        }
+        .form-group {
+            text-align: right;
+            margin-bottom: 15px;
+        }
+        .login-link {
+            margin-top: 20px;
+            display: block;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .login-link a {
+            color: var(--secondary);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+        .error-msg {
+            background: #fee2e2;
+            color: #ef4444;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .hint-text {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 5px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="card auth-card">
+        <div class="auth-header">
+            <a href="/" class="logo" style="justify-content: center; direction: ltr; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+                <i class="fa-solid fa-laptop-code"></i>
+                <span style="color: var(--text-dark); font-weight: 800;">Smart</span>
+                <span style="color: var(--primary);">Interview</span>
+            </a>
+            <h2>حساب جديد</h2>
+            <p>انضم إلينا وابدأ رحلة الاستعداد لمقابلتك المهنية</p>
+        </div>
+
+        {% if error %}
+        <div class="error-msg">
+            <i class="fa-solid fa-circle-exclamation"></i> البريد الإلكتروني مسجل لدينا بالفعل. يرجى تسجيل الدخول.
+        </div>
+        {% endif %}
+
+        <form action="/register" method="POST">
+            <div class="form-group">
+                <label class="form-label">الاسم الكامل</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-user" style="position: absolute; right: 15px; top: 18px; color: #94a3b8;"></i>
+                    <input type="text" name="name" class="form-control" style="padding-right: 40px;" placeholder="أدخل اسمك الثلاثي" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">رقم الهاتف</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-phone" style="position: absolute; right: 15px; top: 18px; color: #94a3b8;"></i>
+                    <input type="tel" name="phone" id="registerPhone" class="form-control" style="padding-right: 40px; text-align: left; direction: ltr;" placeholder="079XXXXXXX" maxlength="10" required>
+                </div>
+                <span class="hint-text">يجب أن يحتوي رقم الهاتف على 10 أرقام فقط.</span>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">البريد الإلكتروني</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-envelope" style="position: absolute; right: 15px; top: 18px; color: #94a3b8;"></i>
+                    <input type="email" name="email" id="registerEmail" class="form-control" style="padding-right: 40px; text-align: left; direction: ltr;" placeholder="example@email.com" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">التخصص</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-graduation-cap" style="position: absolute; right: 15px; top: 18px; color: #94a3b8;"></i>
+                    <select name="specialization" class="form-control" style="padding-right: 40px; cursor: pointer;" required>
+                        <option value="" disabled selected>اختر التخصص الأقرب لمجالك...</option>
+                        <option value="تكنولوجيا المعلومات (IT)">تكنولوجيا المعلومات (IT)</option>
+                        <option value="علوم الحاسوب">علوم الحاسوب</option>
+                        <option value="هندسة البرمجيات">هندسة البرمجيات</option>
+                        <option value="الذكاء الاصطناعي">الذكاء الاصطناعي</option>
+                        <option value="الأمن السيبراني">الأمن السيبراني</option>
+                        <option value="نظم المعلومات الإدارية">نظم المعلومات الإدارية</option>
+                        <option value="إدارة الأعمال">إدارة الأعمال</option>
+                        <option value="التسويق">التسويق</option>
+                        <option value="المحاسبة">المحاسبة</option>
+                        <option value="القبالة">القبالة</option>
+                        <option value="الموارد البشرية">الموارد البشرية</option>
+                        <option value="الهندسة المدنية">الهندسة المدنية</option>
+                        <option value="الهندسة المعمارية">الهندسة المعمارية</option>
+                        <option value="الهندسة الكهربائية">الهندسة الكهربائية</option>
+                        <option value="الهندسة الميكانيكية">الهندسة الميكانيكية</option>
+                        <option value="الهندسة الصناعية">الهندسة الصناعية</option>
+                        <option value="الطب العام">الطب العام</option>
+                        <option value="طب الأسنان">طب الأسنان</option>
+                        <option value="الصيدلة">الصيدلة</option>
+                        <option value="التمريض">التمريض</option>
+                        <option value="الحقوق والقانون">الحقوق والقانون</option>
+                        <option value="التصميم الجرافيكي">التصميم الجرافيكي</option>
+                        <option value="الصحافة والإعلام">الصحافة والإعلام</option>
+                        <option value="الترجمة واللغات">الترجمة واللغات</option>
+                        <option value="العلوم التربوية">العلوم التربوية</option>
+                        <option value="الاقتصاد">الاقتصاد</option>
+                        <option value="العلوم السياسية">العلوم السياسية</option>
+                        <option value="الرياضيات">الرياضيات</option>
+                        <option value="الفيزياء">الفيزياء</option>
+                        <option value="الكيمياء">الكيمياء</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">كلمة المرور</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-lock" style="position: absolute; right: 15px; top: 18px; color: #94a3b8;"></i>
+                    <i class="fa-solid fa-eye" id="togglePassword" style="position: absolute; left: 15px; top: 18px; color: #94a3b8; cursor: pointer; transition: 0.3s;"></i>
+                    <input type="password" name="password" id="registerPassword" class="form-control" style="padding-right: 40px; padding-left: 40px;" placeholder="********" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; font-size: 18px;" id="submitBtn">
+                إنشاء الحساب <i class="fa-solid fa-user-plus"></i>
+            </button>
+        </form>
+
+        <div class="login-link">
+            لديك حساب بالفعل؟ <a href="/login">سجل دخولك من هنا</a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/global.js') }}"></script>
+    <script>
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('registerPassword');
+
+        togglePassword.addEventListener('click', function () {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        const emailInput = document.getElementById('registerEmail');
+        emailInput.addEventListener('input', function (e) {
+            this.value = this.value.replace(/[\u0600-\u06FF\s]/g, '');
+        });
+
+        const phoneInput = document.getElementById('registerPhone');
+        const submitBtn = document.getElementById('submitBtn');
+
+        phoneInput.addEventListener('input', function (e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        submitBtn.addEventListener('click', function (e) {
+            if (phoneInput.value.length > 0 && phoneInput.value.length < 10) {
+                e.preventDefault();
+                alert("يرجى إدخال رقم هاتف صحيح يتكون من 10 أرقام.");
+            }
+        });
+    </script>
+</body>
+</html>

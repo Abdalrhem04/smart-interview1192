@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المرشحين - Smart Interview</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f1f5f9; overflow-x: hidden; }
+        .admin-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 280px; background: var(--bg-card); border-left: 1px solid var(--border-color); position: fixed; height: 100vh; top: 0; right: 0; display: flex; flex-direction: column; box-shadow: -2px 0 10px rgba(0,0,0,0.02); z-index: 100; }
+        .sidebar-header { padding: 25px 20px; border-bottom: 1px solid var(--border-color); text-align: center; }
+        .sidebar-menu { padding: 20px 0; flex-grow: 1; overflow-y: auto; }
+        .menu-item { display: flex; align-items: center; padding: 15px 25px; color: var(--text-muted); text-decoration: none; font-weight: 600; transition: var(--transition); border-right: 4px solid transparent; gap: 12px; }
+        .menu-item:hover, .menu-item.active { background: rgba(26, 86, 166, 0.05); color: var(--primary); border-right-color: var(--primary); }
+        .menu-item i { width: 20px; text-align: center; font-size: 1.1rem; }
+        .main-content { margin-right: 280px; flex-grow: 1; display: flex; flex-direction: column; }
+        .admin-header { background: var(--bg-card); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 99; }
+        .content-body { padding: 30px; }
+        .data-table-container { background: var(--bg-card); border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border-color); overflow: hidden; }
+        .table-header { padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th, .data-table td { padding: 15px 20px; text-align: right; border-bottom: 1px solid var(--border-color); }
+        .data-table th { background: #f8fafc; color: var(--text-muted); font-weight: 600; font-size: 14px; }
+        .data-table tbody tr:hover { background: #f8fafc; }
+        .badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .badge-active { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .badge-locked { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+        .action-btns { display: flex; gap: 5px; justify-content: flex-end; }
+        .action-btns .btn { padding: 6px 10px; font-size: 12px; }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: var(--bg-card); padding: 30px; border-radius: var(--radius); width: 90%; max-width: 500px; position: relative; }
+        .close-modal { position: absolute; top: 15px; left: 15px; font-size: 24px; cursor: pointer; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header" style="display: flex; justify-content: center; align-items: center; direction: ltr;">
+                <a href="/admin-dashboard" class="logo" style="font-size: 22px; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-laptop-code"></i> <span style="color: var(--text-dark); font-weight: 800;">Smart</span> <span style="color: var(--primary);">Interview</span>
+                </a>
+            </div>
+            <nav class="sidebar-menu">
+                <a href="/admin-dashboard" class="menu-item"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</a>
+                <a href="/admin-users" class="menu-item active"><i class="fa-solid fa-users"></i> إدارة المرشحين</a>
+                <a href="/admin-questions" class="menu-item"><i class="fa-solid fa-database"></i> بنك الأسئلة</a>
+                <a href="/admin-interviews" class="menu-item"><i class="fa-solid fa-video"></i> نتائج المقابلات</a>
+            </nav>
+            <div style="padding: 20px; border-top: 1px solid var(--border-color);"><a href="/logout" class="btn btn-outline no-toast" style="width: 100%; text-align: center;"><i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل خروج</a></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="admin-header">
+                <div style="font-weight: bold; color: var(--primary);">إدارة المرشحين المسجلين</div>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <img src="https://ui-avatars.com/api/?name=Admin&background=184e93&color=fff" alt="Admin" style="width: 40px; border-radius: 50%;">
+                </div>
+            </header>
+
+            <div class="content-body">
+                <div class="data-table-container">
+                    <div class="table-header">
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <input type="text" id="searchInput" class="form-control" placeholder="بحث عن مرشح..." style="width: 250px; padding: 10px;">
+                        </div>
+                        <button class="btn btn-primary no-toast" id="addStudentBtn" type="button"><i class="fa-solid fa-plus"></i> إضافة مرشح يدوياً</button>
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>الاسم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>التخصص</th>
+                                <th>صلاحية المقابلة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if users %}
+                            {% for u in users %}
+                            <tr class="candidate-row">
+                                <td>#{{ u.id }}</td>
+                                <td class="candidate-name"><strong>{{ u.name }}</strong></td>
+                                <td>{{ u.email }}</td>
+                                <td>{{ u.specialization }}</td>
+                                <td>
+                                    {% if u.can_retake == 1 or not u.has_interviewed %}
+                                        <span class="badge badge-active">متاحة</span>
+                                    {% else %}
+                                        <span class="badge badge-locked">مستنفذة (مغلقة)</span>
+                                    {% endif %}
+                                </td>
+                                <td class="action-btns">
+                                    {% if u.can_retake == 0 %}
+                                    <form action="/admin-allow-retake/{{ u.id }}" method="POST" style="margin: 0;">
+                                        <button type="submit" class="btn btn-success no-toast" title="السماح بفرصة جديدة"><i class="fa-solid fa-unlock-keyhole"></i> إتاحة فرصة</button>
+                                    </form>
+                                    {% endif %}
+                                    <button class="btn btn-outline edit-user-btn no-toast" type="button" title="تعديل" 
+                                            data-id="{{ u.id }}" data-name="{{ u.name }}" data-email="{{ u.email }}" data-spec="{{ u.specialization }}">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </button>
+                                    <form action="/admin-delete-user/{{ u.id }}" method="POST" style="margin: 0;">
+                                        <button type="submit" class="btn btn-danger no-toast" title="حذف" onclick="return confirm('هل أنت متأكد من حذف هذا المرشح ومقابلاته نهائياً؟');"><i class="fa-solid fa-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                                    <i class="fa-solid fa-user-xmark" style="font-size: 30px; margin-bottom: 10px; color: #cbd5e1;"></i><br>
+                                    لا يوجد مرشحين مسجلين في النظام حتى الآن.
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="addUserModal">
+        <div class="modal-content">
+            <i class="fa-solid fa-times close-modal no-toast" onclick="document.getElementById('addUserModal').style.display='none'"></i>
+            <h2 style="color: var(--primary); margin-bottom: 20px;">إضافة مرشح جديد</h2>
+            <form action="/admin-add-user" method="POST">
+                <div class="form-group"><label class="form-label">الاسم الكامل</label><input type="text" name="name" class="form-control" required></div>
+                <div class="form-group"><label class="form-label">البريد الإلكتروني</label><input type="email" name="email" class="form-control" required></div>
+                <div class="form-group">
+                    <label class="form-label">التخصص</label>
+                    <select name="specialization" class="form-control" required>
+                        <option value="" disabled selected>اختر التخصص...</option>
+                        <option value="تكنولوجيا المعلومات (IT)">تكنولوجيا المعلومات (IT)</option>
+                        <option value="علوم الحاسوب">علوم الحاسوب</option>
+                        <option value="هندسة البرمجيات">هندسة البرمجيات</option>
+                        <option value="الذكاء الاصطناعي">الذكاء الاصطناعي</option>
+                        <option value="الأمن السيبراني">الأمن السيبراني</option>
+                        <option value="نظم المعلومات الإدارية">نظم المعلومات الإدارية</option>
+                        <option value="إدارة الأعمال">إدارة الأعمال</option>
+                        <option value="التسويق">التسويق</option>
+                        <option value="المحاسبة">المحاسبة</option>
+                        <option value="التمويل والبنوك">التمويل والبنوك</option>
+                        <option value="الموارد البشرية">الموارد البشرية</option>
+                        <option value="الهندسة المدنية">الهندسة المدنية</option>
+                        <option value="الهندسة المعمارية">الهندسة المعمارية</option>
+                        <option value="الهندسة الكهربائية">الهندسة الكهربائية</option>
+                        <option value="الهندسة الميكانيكية">الهندسة الميكانيكية</option>
+                        <option value="الهندسة الصناعية">الهندسة الصناعية</option>
+                        <option value="الطب العام">الطب العام</option>
+                        <option value="طب الأسنان">طب الأسنان</option>
+                        <option value="الصيدلة">الصيدلة</option>
+                        <option value="التمريض">التمريض</option>
+                        <option value="الحقوق والقانون">الحقوق والقانون</option>
+                        <option value="التصميم الجرافيكي">التصميم الجرافيكي</option>
+                        <option value="الصحافة والإعلام">الصحافة والإعلام</option>
+                        <option value="الترجمة واللغات">الترجمة واللغات</option>
+                        <option value="العلوم التربوية">العلوم التربوية</option>
+                        <option value="الاقتصاد">الاقتصاد</option>
+                        <option value="العلوم السياسية">العلوم السياسية</option>
+                        <option value="الرياضيات">الرياضيات</option>
+                        <option value="الفيزياء">الفيزياء</option>
+                        <option value="الكيمياء">الكيمياء</option>
+                    </select>
+                </div>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 15px;">ملاحظة: كلمة المرور الافتراضية ستكون (123456)</p>
+                <button type="submit" class="btn btn-primary no-toast" style="width: 100%;">إضافة <i class="fa-solid fa-check"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="editUserModal">
+        <div class="modal-content">
+            <i class="fa-solid fa-times close-modal no-toast" onclick="document.getElementById('editUserModal').style.display='none'"></i>
+            <h2 style="color: var(--primary); margin-bottom: 20px;">تعديل بيانات المرشح</h2>
+            <form action="/admin-edit-user" method="POST">
+                <input type="hidden" name="user_id" id="editUserId">
+                <div class="form-group"><label class="form-label">الاسم الكامل</label><input type="text" name="name" id="editUserName" class="form-control" required></div>
+                <div class="form-group"><label class="form-label">البريد الإلكتروني</label><input type="email" name="email" id="editUserEmail" class="form-control" required></div>
+                <div class="form-group">
+                    <label class="form-label">التخصص</label>
+                    <select name="specialization" id="editUserSpec" class="form-control" required>
+                        <option value="تكنولوجيا المعلومات (IT)">تكنولوجيا المعلومات (IT)</option>
+                        <option value="علوم الحاسوب">علوم الحاسوب</option>
+                        <option value="هندسة البرمجيات">هندسة البرمجيات</option>
+                        <option value="الذكاء الاصطناعي">الذكاء الاصطناعي</option>
+                        <option value="الأمن السيبراني">الأمن السيبراني</option>
+                        <option value="نظم المعلومات الإدارية">نظم المعلومات الإدارية</option>
+                        <option value="إدارة الأعمال">إدارة الأعمال</option>
+                        <option value="التسويق">التسويق</option>
+                        <option value="المحاسبة">المحاسبة</option>
+                        <option value="التمويل والبنوك">التمويل والبنوك</option>
+                        <option value="الموارد البشرية">الموارد البشرية</option>
+                        <option value="الهندسة المدنية">الهندسة المدنية</option>
+                        <option value="الهندسة المعمارية">الهندسة المعمارية</option>
+                        <option value="الهندسة الكهربائية">الهندسة الكهربائية</option>
+                        <option value="الهندسة الميكانيكية">الهندسة الميكانيكية</option>
+                        <option value="الهندسة الصناعية">الهندسة الصناعية</option>
+                        <option value="الطب العام">الطب العام</option>
+                        <option value="طب الأسنان">طب الأسنان</option>
+                        <option value="الصيدلة">الصيدلة</option>
+                        <option value="التمريض">التمريض</option>
+                        <option value="الحقوق والقانون">الحقوق والقانون</option>
+                        <option value="التصميم الجرافيكي">التصميم الجرافيكي</option>
+                        <option value="الصحافة والإعلام">الصحافة والإعلام</option>
+                        <option value="الترجمة واللغات">الترجمة واللغات</option>
+                        <option value="العلوم التربوية">العلوم التربوية</option>
+                        <option value="الاقتصاد">الاقتصاد</option>
+                        <option value="العلوم السياسية">العلوم السياسية</option>
+                        <option value="الرياضيات">الرياضيات</option>
+                        <option value="الفيزياء">الفيزياء</option>
+                        <option value="الكيمياء">الكيمياء</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-secondary no-toast" style="width: 100%;">حفظ التعديلات <i class="fa-solid fa-save"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/global.js') }}"></script>
+    <script>
+        document.getElementById('addStudentBtn').addEventListener('click', () => {
+            document.getElementById('addUserModal').style.display = 'flex';
+        });
+
+        document.querySelectorAll('.edit-user-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.getElementById('editUserId').value = this.getAttribute('data-id');
+                document.getElementById('editUserName').value = this.getAttribute('data-name');
+                document.getElementById('editUserEmail').value = this.getAttribute('data-email');
+                document.getElementById('editUserSpec').value = this.getAttribute('data-spec');
+                document.getElementById('editUserModal').style.display = 'flex';
+            });
+        });
+
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                const term = this.value.toLowerCase();
+                const rows = document.querySelectorAll('.candidate-row');
+                
+                rows.forEach(row => {
+                    const name = row.querySelector('.candidate-name').innerText.toLowerCase();
+                    if (name.includes(term)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+    </script>
+</body>
+</html>

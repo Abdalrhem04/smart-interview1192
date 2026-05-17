@@ -1,0 +1,227 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - Smart Interview</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .welcome-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 40px;
+            border-radius: var(--radius);
+            margin: 40px 0;
+            box-shadow: var(--shadow-md);
+        }
+        .welcome-text h1 {
+            color: white;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        .welcome-text p {
+            color: #e2e8f0;
+            font-size: 1.1rem;
+        }
+        .user-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .action-card {
+            text-align: center;
+            padding: 40px 30px;
+            border-top: 4px solid transparent;
+            transition: var(--transition);
+        }
+        .action-card:hover {
+            transform: translateY(-5px);
+        }
+        .action-card.start {
+            border-top-color: var(--secondary);
+        }
+        .action-card.history {
+            border-top-color: var(--primary);
+        }
+        .action-card.locked {
+            border-top-color: var(--danger);
+            opacity: 0.8;
+        }
+        .action-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+        }
+        .action-card.start .action-icon {
+            color: var(--secondary);
+        }
+        .action-card.history .action-icon {
+            color: var(--primary);
+        }
+        .action-card.locked .action-icon {
+            color: var(--danger);
+        }
+        .history-section {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid var(--border-color);
+        }
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .history-table th, .history-table td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .history-table th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .badge-success { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .badge-danger { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+        .badge-warning { background: rgba(255, 140, 0, 0.1); color: var(--secondary); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo" style="text-decoration: none; display: inline-flex; align-items: center; direction: ltr; gap: 6px;">
+                <i class="fa-solid fa-laptop-code"></i> <span style="color: var(--text-dark); font-weight: 800;">Smart</span> <span style="color: var(--primary);">Interview</span>
+            </a>
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <span style="font-weight: 600;"><i class="fa-solid fa-user-circle"></i> {{ user_name }}</span>
+                <a href="/logout" class="btn btn-outline no-toast" style="padding: 8px 16px; font-size: 14px;">تسجيل خروج</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-section">
+            <div class="welcome-text">
+                <h1>أهلاً بك يا {{ user_name }}! 👋</h1>
+                <p>مستعد لتطوير مهاراتك اليوم؟ المقابلة القادمة بانتظارك.</p>
+                <div class="user-badge"><i class="fa-solid fa-graduation-cap"></i> تخصص: {{ specialization }}</div>
+            </div>
+            <div style="font-size: 100px; opacity: 0.2;"><i class="fa-solid fa-briefcase"></i></div>
+        </div>
+
+        <div class="dashboard-grid">
+            {% if can_interview %}
+            <div class="card action-card start">
+                <i class="fa-solid fa-microphone-lines action-icon"></i>
+                <h3 style="margin-bottom: 10px;">ابدأ مقابلة جديدة</h3>
+                <p style="margin-bottom: 25px;">سيتم توجيه أسئلة متتالية مخصصة لتخصصك. هل أنت جاهز؟</p>
+                <a href="/interview" class="btn btn-secondary no-toast" style="width: 100%;">ابدأ الآن <i class="fa-solid fa-play"></i></a>
+            </div>
+            {% else %}
+            <div class="card action-card locked">
+                <i class="fa-solid fa-lock action-icon"></i>
+                <h3 style="margin-bottom: 10px; color: var(--danger);">المقابلة غير متاحة</h3>
+                <p style="margin-bottom: 25px; color: var(--text-muted); font-size: 14px;">لقد استنفذت محاولتك المتاحة لإجراء المقابلة. يرجى انتظار قرار الإدارة أو التواصل مع الموارد البشرية لطلب فرصة أخرى.</p>
+                <button class="btn btn-outline" style="width: 100%; cursor: not-allowed;" disabled>بانتظار قرار الإدارة <i class="fa-solid fa-hourglass-half"></i></button>
+            </div>
+            {% endif %}
+
+            <div class="card action-card history">
+                <i class="fa-solid fa-clipboard-list action-icon"></i>
+                <h3 style="margin-bottom: 10px;">أحدث تقييم لك</h3>
+                <p style="margin-bottom: 25px;">راجع أداءك والملاحظات التي حصلت عليها بواسطة التقييم الذكي.</p>
+                {% if interviews %}
+                <a href="/result" class="btn btn-outline no-toast" style="width: 100%;">عرض التقييم <i class="fa-solid fa-arrow-left"></i></a>
+                {% else %}
+                <button class="btn btn-outline" style="width: 100%; cursor: not-allowed; opacity: 0.5;" disabled>لا يوجد تقييم حالياً</button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="history-section">
+            <h2 style="color: var(--primary); margin-bottom: 10px;"><i class="fa-solid fa-clock-rotate-left"></i> سجل المقابلات السابقة</h2>
+            
+            {% if interviews %}
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>رقم المقابلة</th>
+                        <th>التخصص</th>
+                        <th>النتيجة</th>
+                        <th>الحالة</th>
+                        <th>ملاحظات النظام</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for interview in interviews %}
+                    <tr>
+                        <td>#{{ interview.id }}</td>
+                        <td>{{ interview.specialization }}</td>
+                        <td><strong>{{ interview.score | default('--') }}</strong> / 100</td>
+                        <td>
+                            {% if interview.score %}
+                                {% if interview.specialization in ['الطب العام', 'طب الأسنان', 'الصيدلة', 'التمريض'] %}
+                                    {% if interview.score >= 70 %}
+                                        <span class="badge badge-success">اجتاز (Pass)</span>
+                                    {% else %}
+                                        <span class="badge badge-danger">لم يجتز (Fail)</span>
+                                    {% endif %}
+                                {% elif interview.specialization in ['الهندسة المدنية', 'الهندسة المعمارية', 'الهندسة الكهربائية', 'الهندسة الميكانيكية', 'الهندسة الصناعية', 'هندسة البرمجيات'] %}
+                                    {% if interview.score >= 60 %}
+                                        <span class="badge badge-success">اجتاز (Pass)</span>
+                                    {% else %}
+                                        <span class="badge badge-danger">لم يجتز (Fail)</span>
+                                    {% endif %}
+                                {% else %}
+                                    {% if interview.score >= 50 %}
+                                        <span class="badge badge-success">اجتاز (Pass)</span>
+                                    {% else %}
+                                        <span class="badge badge-danger">لم يجتز (Fail)</span>
+                                    {% endif %}
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-warning">قيد المعالجة</span>
+                            {% endif %}
+                        </td>
+                        <td style="color: var(--text-muted); font-size: 13px; line-height: 1.6; max-width: 300px; white-space: pre-wrap; word-wrap: break-word;">{{ interview.feedback | default('جاري التحليل من قبل النظام الذكي...') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+                <i class="fa-solid fa-folder-open" style="font-size: 48px; margin-bottom: 15px; opacity: 0.5;"></i>
+                <p>لا يوجد لديك أي مقابلات سابقة حتى الآن.</p>
+                <p>اضغط على "ابدأ مقابلة جديدة" لتسجيل مقابلتك الأولى!</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/global.js') }}"></script>
+</body>
+</html>

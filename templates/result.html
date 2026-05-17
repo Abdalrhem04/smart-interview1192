@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نتيجة التقييم - Smart Interview</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .result-header {
+            text-align: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, var(--bg-card) 0%, #f1f5f9 100%);
+            border-radius: var(--radius);
+            margin: 30px 0;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+        .score-circle::before {
+            content: "";
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            background: var(--bg-card);
+            border-radius: 50%;
+        }
+        .score-value {
+            position: relative;
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+        .score-value span {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+        }
+        .dashboard-grid.results {
+            grid-template-columns: 1fr 2fr;
+            align-items: start;
+        }
+        .skill-bar {
+            margin-bottom: 20px;
+        }
+        .skill-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .progress-track {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+        }
+        .feedback-card {
+            border-right: 4px solid var(--primary);
+            margin-bottom: 20px;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+        }
+        .feedback-card h4 {
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        .feedback-item {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 10px;
+            background: var(--bg-main);
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
+        .feedback-item i {
+            margin-top: 4px;
+        }
+        .good-point i {
+            color: var(--success);
+        }
+        .improve-point i {
+            color: var(--secondary);
+        }
+        .pending-box {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            border: 1px dashed var(--secondary);
+            margin-bottom: 50px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/dashboard" class="logo" style="text-decoration: none; display: inline-flex; align-items: center; direction: ltr; gap: 6px;">
+                <i class="fa-solid fa-laptop-code"></i>
+                <span style="color: var(--text-dark); font-weight: 800;">Smart</span>
+                <span style="color: var(--primary);">Interview</span>
+            </a>
+            <a href="/dashboard" class="btn btn-outline">العودة للوحة التحكم <i class="fa-solid fa-house"></i></a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if result and result.score is not none %}
+        {% set score_percent = result.score %}
+        <div class="result-header">
+            <h2 style="margin-bottom: 20px; color: var(--primary);">نتيجة تقييم المقابلة</h2>
+            <div class="score-circle" style="background: conic-gradient(var(--success) {{ score_percent }}%, #e2e8f0 0deg);">
+                <div class="score-value">{{ result.score }}<span>/100</span></div>
+            </div>
+            <h3>أداء ممتاز يا {{ session.user_name.split(' ')[0] }}! 👏</h3>
+            <p>تم تقييم إجابتك من قبل الإدارة، راجع الملاحظات أدناه لتطوير مهاراتك.</p>
+        </div>
+
+        <div class="dashboard-grid results" style="display: grid; gap: 30px; margin-bottom: 50px;">
+            <div class="card" style="position: sticky; top: 90px;">
+                <h3 style="margin-bottom: 20px; text-align: center;">تحليل المهارات</h3>
+                <canvas id="skillsChart" style="margin-bottom: 30px;"></canvas>
+                <hr style="border-top: 1px solid var(--border-color); margin: 20px 0;">
+                
+                {% set tech_score = result.score + 5 %}
+                {% set conf_score = result.score - 2 %}
+                {% set voice_score = result.score - 8 %}
+                
+                <div class="skill-bar">
+                    <div class="skill-info"><span>الدقة التقنية</span><span>{{ tech_score if tech_score <= 100 else 100 }}%</span></div>
+                    <div class="progress-track"><div class="progress-fill" style="width: {{ tech_score if tech_score <= 100 else 100 }}%; background: var(--primary);"></div></div>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-info"><span>الثقة ولغة الجسد</span><span>{{ conf_score if conf_score > 0 else 0 }}%</span></div>
+                    <div class="progress-track"><div class="progress-fill" style="width: {{ conf_score if conf_score > 0 else 0 }}%; background: var(--success);"></div></div>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-info"><span>وضوح الصوت</span><span>{{ voice_score if voice_score > 0 else 0 }}%</span></div>
+                    <div class="progress-track"><div class="progress-fill" style="width: {{ voice_score if voice_score > 0 else 0 }}%; background: var(--secondary);"></div></div>
+                </div>
+            </div>
+
+            <div>
+                <h3 style="margin-bottom: 20px;"><i class="fa-solid fa-list-check" style="color: var(--primary);"></i> تفاصيل المقابلة والملاحظات</h3>
+
+                <div class="feedback-card">
+                    <span class="badge" style="background:#e2e8f0; padding:4px 10px; border-radius:12px; font-size:12px;">المقابلة الأخيرة</span>
+                    <h4>التقييم الشامل - تخصص {{ result.specialization }}</h4>
+
+                    <div class="feedback-item good-point">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <div style="white-space: pre-wrap; line-height: 1.6;">
+                            <strong>ملاحظات الإدارة:</strong><br>{{ result.feedback }}
+                        </div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <a href="/interview" class="btn btn-primary btn-lg" style="padding: 15px 40px; font-size: 1.1rem; text-decoration: none; display: inline-block;">
+                        <i class="fa-solid fa-rotate-right"></i> ابدأ مقابلة جديدة
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const ctx = document.getElementById('skillsChart').getContext('2d');
+                const baseVal = {{ result.score }};
+                
+                const data = {
+                    labels: ['الدقة التقنية', 'الثقة بالنفس', 'وضوح الصوت', 'التواصل البصري', 'إدارة الوقت'],
+                    datasets: [{
+                        label: 'تقييم المهارات',
+                        data: [
+                            baseVal + 5 > 100 ? 100 : baseVal + 5, 
+                            baseVal - 2 < 0 ? 0 : baseVal - 2, 
+                            baseVal - 8 < 0 ? 0 : baseVal - 8, 
+                            baseVal - 5 < 0 ? 0 : baseVal - 5, 
+                            baseVal + 2 > 100 ? 100 : baseVal + 2
+                        ],
+                        backgroundColor: 'rgba(26, 86, 166, 0.2)',
+                        borderColor: 'rgba(26, 86, 166, 1)',
+                        pointBackgroundColor: 'rgba(255, 140, 0, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(255, 140, 0, 1)',
+                        borderWidth: 2,
+                    }]
+                };
+
+                const config = {
+                    type: 'radar',
+                    data: data,
+                    options: {
+                        scales: {
+                            r: {
+                                angleLines: { display: true },
+                                suggestedMin: 0,
+                                suggestedMax: 100,
+                                ticks: { backdropColor: 'transparent' }
+                            }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                };
+
+                new Chart(ctx, config);
+            });
+        </script>
+        
+        {% elif result %}
+        <div class="pending-box">
+            <i class="fa-solid fa-hourglass-half" style="font-size: 60px; color: var(--secondary); margin-bottom: 20px;"></i>
+            <h2 style="color: var(--text-dark); margin-bottom: 10px;">مقابلتك قيد المراجعة</h2>
+            <p style="color: var(--text-muted); font-size: 1.1rem; max-width: 500px; margin: 0 auto 30px;">
+                لقد استلمنا إجاباتك بنجاح! سيقوم فريق الإدارة بمراجعة أدائك وتقييم المقابلة قريباً. ستظهر النتيجة هنا فور الانتهاء منها.
+            </p>
+            <a href="/dashboard" class="btn btn-outline">العودة للوحة التحكم</a>
+        </div>
+        
+        {% else %}
+        <div style="text-align: center; padding: 100px 20px;">
+            <i class="fa-solid fa-folder-open" style="font-size: 60px; color: var(--text-muted); margin-bottom: 20px;"></i>
+            <h2>لا توجد نتائج لعرضها</h2>
+            <p style="color: var(--text-muted); margin-bottom: 30px;">يبدو أنك لم تقم بأي مقابلة بعد.</p>
+            <a href="/interview" class="btn btn-primary">ابدأ مقابلتك الأولى الآن</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <script src="{{ url_for('static', filename='js/global.js') }}"></script>
+</body>
+</html>

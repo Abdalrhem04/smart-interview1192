@@ -1,0 +1,101 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دخول الإدارة - Smart Interview</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            text-align: center;
+        }
+        .auth-header {
+            margin-bottom: 30px;
+        }
+        .auth-header h2 {
+            color: var(--primary);
+            font-size: 26px;
+            margin-top: 15px;
+        }
+        .auth-header p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+        .form-group {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+        .error-msg {
+            background: #fee2e2;
+            color: #ef4444;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid #fca5a5;
+        }
+    </style>
+</head>
+<body>
+    <div class="card auth-card">
+        <div class="auth-header">
+            <a href="/" class="logo" style="justify-content: center; direction: ltr; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+                <i class="fa-solid fa-laptop-code"></i>
+                <span style="color: var(--text-dark); font-weight: 800;">Smart</span>
+                <span style="color: var(--primary);">Interview</span>
+            </a>
+            <h2>بوابة الإدارة</h2>
+            <p>الوصول مخصص للمديرين فقط</p>
+        </div>
+
+        {% if error %}
+        <div class="error-msg"><i class="fa-solid fa-circle-exclamation"></i> رقم التعريف أو كلمة المرور غير صحيحة.</div>
+        {% endif %}
+
+        <form action="/admin-login" method="POST">
+            <div class="form-group">
+                <label class="form-label">رقم التعريف (Admin ID)</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-id-badge" style="position: absolute; right: 15px; top: 18px; color: #94a3b8;"></i>
+                    <input type="number" name="admin_id" class="form-control" style="padding-right: 40px; text-align: left; direction: ltr;" placeholder="1000" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">كلمة المرور</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-lock" style="position: absolute; right: 15px; top: 18px; color: #94a3b8;"></i>
+                    <i class="fa-solid fa-eye" id="togglePassword" style="position: absolute; left: 15px; top: 18px; color: #94a3b8; cursor: pointer;"></i>
+                    <input type="password" name="password" id="loginPassword" class="form-control" style="padding-right: 40px; padding-left: 40px;" placeholder="********" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; font-size: 18px;">
+                تسجيل الدخول <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            </button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const pwd = document.getElementById('loginPassword');
+            pwd.type = pwd.type === 'password' ? 'text' : 'password';
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    </script>
+</body>
+</html>

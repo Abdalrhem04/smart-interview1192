@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - Smart Interview</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            text-align: center;
+        }
+        .auth-header {
+            margin-bottom: 30px;
+        }
+        .auth-header h2 {
+            color: var(--primary);
+            font-size: 28px;
+            margin-top: 10px;
+        }
+        .form-group {
+            text-align: right;
+            margin-bottom: 20px;
+        }
+        .login-link {
+            margin-top: 20px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .login-link a {
+            color: var(--secondary);
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .error-msg {
+            background: #fee2e2;
+            color: #ef4444;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid #fca5a5;
+        }
+    </style>
+</head>
+<body>
+    <div class="card auth-card">
+        <div class="auth-header">
+            <a href="/" class="logo" style="justify-content: center; direction: ltr; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+                <i class="fa-solid fa-laptop-code"></i>
+                <span style="color: var(--text-dark); font-weight: 800;">Smart</span>
+                <span style="color: var(--primary);">Interview</span>
+            </a>
+            <h2>أهلاً بعودتك!</h2>
+            <p>سجل دخولك لمتابعة تدريبك أو إدارة المنصة</p>
+        </div>
+
+        {% if error %}
+        <div class="error-msg">
+            <i class="fa-solid fa-circle-exclamation"></i> البريد الإلكتروني أو كلمة المرور غير صحيحة.
+        </div>
+        {% endif %}
+
+        <form action="/login" method="POST">
+            <div class="form-group">
+                <label class="form-label">البريد الإلكتروني</label>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-envelope" style="position: absolute; right: 15px; top: 18px; color: #94a3b8;"></i>
+                    <input type="email" name="email" id="loginEmail" class="form-control" style="padding-right: 40px; text-align: left; direction: ltr;" placeholder="example@email.com" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <label class="form-label" style="margin: 0;">كلمة المرور</label>
+                    <a href="/forgot-password" style="font-size: 12px; color: var(--primary); text-decoration: none;">نسيت كلمة المرور؟</a>
+                </div>
+                <div style="position: relative;">
+                    <i class="fa-solid fa-lock" style="position: absolute; right: 15px; top: 18px; color: #94a3b8;"></i>
+                    <i class="fa-solid fa-eye" id="togglePassword" style="position: absolute; left: 15px; top: 18px; color: #94a3b8; cursor: pointer; transition: 0.3s;"></i>
+                    <input type="password" name="password" id="loginPassword" class="form-control" style="padding-right: 40px; padding-left: 40px;" placeholder="********" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; font-size: 18px;">
+                دخول <i class="fa-solid fa-right-to-bracket"></i>
+            </button>
+        </form>
+
+        <div class="login-link">
+            ليس لديك حساب؟ <a href="/register">أنشئ حساباً جديداً</a>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/global.js') }}"></script>
+    <script>
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('loginPassword');
+
+        togglePassword.addEventListener('click', function () {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        const emailInput = document.getElementById('loginEmail');
+        emailInput.addEventListener('input', function (e) {
+            this.value = this.value.replace(/[\u0600-\u06FF\s]/g, '');
+        });
+    </script>
+</body>
+</html>

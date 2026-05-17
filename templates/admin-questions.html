@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك الأسئلة - Smart Interview</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f1f5f9; overflow-x: hidden; }
+        .admin-layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 280px; background: var(--bg-card); border-left: 1px solid var(--border-color); position: fixed; height: 100vh; top: 0; right: 0; display: flex; flex-direction: column; box-shadow: -2px 0 10px rgba(0,0,0,0.02); z-index: 100; }
+        .sidebar-header { padding: 25px 20px; border-bottom: 1px solid var(--border-color); text-align: center; }
+        .sidebar-menu { padding: 20px 0; flex-grow: 1; overflow-y: auto; }
+        .menu-item { display: flex; align-items: center; padding: 15px 25px; color: var(--text-muted); text-decoration: none; font-weight: 600; transition: var(--transition); border-right: 4px solid transparent; gap: 12px; }
+        .menu-item:hover, .menu-item.active { background: rgba(26, 86, 166, 0.05); color: var(--primary); border-right-color: var(--primary); }
+        .menu-item i { width: 20px; text-align: center; font-size: 1.1rem; }
+        .main-content { margin-right: 280px; flex-grow: 1; display: flex; flex-direction: column; }
+        .admin-header { background: var(--bg-card); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 99; }
+        .content-body { padding: 30px; }
+        .add-question-card { background: var(--bg-card); padding: 25px; border-radius: var(--radius); border: 1px solid var(--border-color); box-shadow: var(--shadow-sm); margin-bottom: 30px; }
+        .form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+        .form-row .form-group { flex: 1; margin-bottom: 0; }
+        .question-card { background: var(--bg-card); padding: 20px; border-radius: var(--radius); border: 1px solid var(--border-color); margin-bottom: 15px; display: flex; justify-content: space-between; align-items: flex-start; box-shadow: var(--shadow-sm); transition: transform 0.2s; }
+        .question-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+        .question-text { font-size: 16px; font-weight: 600; margin-bottom: 10px; color: var(--text-dark); }
+        .question-meta span { display: inline-block; padding: 4px 10px; background: #f1f5f9; border-radius: 12px; font-size: 12px; color: var(--text-muted); margin-left: 10px; }
+        .category-tabs { display: flex; gap: 10px; margin-bottom: 25px; overflow-x: auto; padding-bottom: 10px; }
+        .category-tab { padding: 8px 16px; border-radius: 20px; background: var(--bg-card); border: 1px solid var(--border-color); cursor: pointer; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+        .category-tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: var(--bg-card); padding: 30px; border-radius: var(--radius); width: 90%; max-width: 600px; position: relative; }
+        .close-modal { position: absolute; top: 15px; left: 15px; font-size: 24px; cursor: pointer; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="sidebar-header" style="display: flex; justify-content: center; align-items: center; direction: ltr;">
+                <a href="/admin-dashboard" class="logo" style="font-size: 22px; text-decoration: none; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-laptop-code"></i> <span style="color: var(--text-dark); font-weight: 800;">Smart</span> <span style="color: var(--primary);">Interview</span>
+                </a>
+            </div>
+            <nav class="sidebar-menu">
+                <a href="/admin-dashboard" class="menu-item"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم</a>
+                <a href="/admin-users" class="menu-item"><i class="fa-solid fa-users"></i> إدارة المرشحين</a>
+                <a href="/admin-questions" class="menu-item active"><i class="fa-solid fa-database"></i> بنك الأسئلة</a>
+                <a href="/admin-interviews" class="menu-item"><i class="fa-solid fa-video"></i> نتائج المقابلات</a>
+            </nav>
+            <div style="padding: 20px; border-top: 1px solid var(--border-color);"><a href="/logout" class="btn btn-outline no-toast" style="width: 100%; text-align: center;"><i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل خروج</a></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="admin-header">
+                <div style="font-weight: bold; color: var(--primary);">بنك الأسئلة والتخصصات</div>
+            </header>
+
+            <div class="content-body">
+                <div class="add-question-card">
+                    <h3 style="margin-bottom: 20px; color: var(--primary);"><i class="fa-solid fa-plus-circle"></i> إضافة أسئلة للبنك (مجموعة)</h3>
+                    <form action="/admin-questions" method="POST" id="bulkAddForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">التخصص</label>
+                                <select name="specialization" class="form-control" required>
+                                    <option value="" disabled selected>اختر التخصص...</option>
+                                    <option value="تكنولوجيا المعلومات (IT)">تكنولوجيا المعلومات (IT)</option>
+                                    <option value="علوم الحاسوب">علوم الحاسوب</option>
+                                    <option value="هندسة البرمجيات">هندسة البرمجيات</option>
+                                    <option value="الذكاء الاصطناعي">الذكاء الاصطناعي</option>
+                                    <option value="الأمن السيبراني">الأمن السيبراني</option>
+                                    <option value="نظم المعلومات الإدارية">نظم المعلومات الإدارية</option>
+                                    <option value="إدارة الأعمال">إدارة الأعمال</option>
+                                    <option value="التسويق">التسويق</option>
+                                    <option value="المحاسبة">المحاسبة</option>
+                                    <option value="التمويل والبنوك">التمويل والبنوك</option>
+                                    <option value="الموارد البشرية">الموارد البشرية</option>
+                                    <option value="الهندسة المدنية">الهندسة المدنية</option>
+                                    <option value="الهندسة المعمارية">الهندسة المعمارية</option>
+                                    <option value="الهندسة الكهربائية">الهندسة الكهربائية</option>
+                                    <option value="الهندسة الميكانيكية">الهندسة الميكانيكية</option>
+                                    <option value="الهندسة الصناعية">الهندسة الصناعية</option>
+                                    <option value="الطب العام">الطب العام</option>
+                                    <option value="طب الأسنان">طب الأسنان</option>
+                                    <option value="الصيدلة">الصيدلة</option>
+                                    <option value="التمريض">التمريض</option>
+                                    <option value="الحقوق والقانون">الحقوق والقانون</option>
+                                    <option value="التصميم الجرافيكي">التصميم الجرافيكي</option>
+                                    <option value="الصحافة والإعلام">الصحافة والإعلام</option>
+                                    <option value="الترجمة واللغات">الترجمة واللغات</option>
+                                    <option value="العلوم التربوية">العلوم التربوية</option>
+                                    <option value="الاقتصاد">الاقتصاد</option>
+                                    <option value="العلوم السياسية">العلوم السياسية</option>
+                                    <option value="الرياضيات">الرياضيات</option>
+                                    <option value="الفيزياء">الفيزياء</option>
+                                    <option value="الكيمياء">الكيمياء</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">مستوى الصعوبة</label>
+                                <select name="level" class="form-control" required>
+                                    <option value="مبتدئ">مبتدئ</option>
+                                    <option value="متوسط" selected>متوسط</option>
+                                    <option value="متقدم">متقدم</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">عدد الأسئلة المراد إضافتها</label>
+                                <input type="number" id="qCount" class="form-control" min="1" max="30" value="1" required>
+                            </div>
+                        </div>
+
+                        <div id="dynamicFieldsContainer">
+                            <div class="dynamic-q-box" style="background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 15px;">
+                                <h4 style="margin-bottom: 10px; color: #475569; font-size: 14px;">السؤال رقم 1</h4>
+                                <div class="form-group" style="margin-bottom: 10px;">
+                                    <textarea name="question[]" class="form-control" rows="2" placeholder="نص السؤال..." required></textarea>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <textarea name="model_answer[]" class="form-control" rows="2" placeholder="الإجابة النموذجية..." required></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="text-align: left;">
+                            <button type="submit" class="btn btn-secondary no-toast">حفظ جميع الأسئلة <i class="fa-solid fa-check-double"></i></button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="category-tabs">
+                    <div class="category-tab active">جميع الأسئلة في البنك</div>
+                </div>
+
+                <div class="questions-list">
+                    {% if questions %}
+                    {% for q in questions %}
+                    <div class="question-card">
+                        <div>
+                            <div class="question-text">{{ q.question }}</div>
+                            <div class="question-meta">
+                                <span><i class="fa-solid fa-tag"></i> {{ q.specialization }}</span>
+                                <span><i class="fa-solid fa-layer-group"></i> {{ q.level }}</span>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-outline edit-q-btn no-toast" style="padding: 6px 12px;" title="تعديل"
+                                    data-id="{{ q.id }}" data-question="{{ q.question }}" data-model_answer="{{ q.model_answer }}" data-spec="{{ q.specialization }}" data-level="{{ q.level }}">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <form action="/admin-delete-question/{{ q.id }}" method="POST" style="margin: 0;">
+                                <button type="submit" class="btn btn-danger no-toast" style="padding: 6px 12px;" title="حذف" onclick="return confirm('هل أنت متأكد من حذف هذا السؤال نهائياً؟');"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div style="text-align: center; padding: 40px; color: var(--text-muted); background: var(--bg-card); border-radius: var(--radius); border: 1px dashed var(--border-color);">
+                        <i class="fa-solid fa-folder-open" style="font-size: 40px; margin-bottom: 15px; color: #cbd5e1;"></i>
+                        <p>لا توجد أسئلة مضافة في البنك حتى الآن.<br>قم بإضافة أسئلتك من النموذج أعلاه!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="editQuestionModal">
+        <div class="modal-content">
+            <i class="fa-solid fa-times close-modal no-toast" onclick="document.getElementById('editQuestionModal').style.display='none'"></i>
+            <h2 style="color: var(--primary); margin-bottom: 20px;">تعديل السؤال</h2>
+            <form action="/admin-edit-question" method="POST">
+                <input type="hidden" name="question_id" id="editQId">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label class="form-label">نص السؤال</label>
+                    <textarea name="question" id="editQText" class="form-control" rows="2" required></textarea>
+                </div>
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label class="form-label">الإجابة النموذجية</label>
+                    <textarea name="model_answer" id="editQModelAnswer" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">التخصص</label>
+                        <select name="specialization" id="editQSpec" class="form-control" required>
+                            <option value="تكنولوجيا المعلومات (IT)">تكنولوجيا المعلومات (IT)</option>
+                            <option value="علوم الحاسوب">علوم الحاسوب</option>
+                            <option value="هندسة البرمجيات">هندسة البرمجيات</option>
+                            <option value="الذكاء الاصطناعي">الذكاء الاصطناعي</option>
+                            <option value="الأمن السيبراني">الأمن السيبراني</option>
+                            <option value="نظم المعلومات الإدارية">نظم المعلومات الإدارية</option>
+                            <option value="إدارة الأعمال">إدارة الأعمال</option>
+                            <option value="التسويق">التسويق</option>
+                            <option value="المحاسبة">المحاسبة</option>
+                            <option value="التمويل والبنوك">التمويل والبنوك</option>
+                            <option value="الموارد البشرية">الموارد البشرية</option>
+                            <option value="الهندسة المدنية">الهندسة المدنية</option>
+                            <option value="الهندسة المعمارية">الهندسة المعمارية</option>
+                            <option value="الهندسة الكهربائية">الهندسة الكهربائية</option>
+                            <option value="الهندسة الميكانيكية">الهندسة الميكانيكية</option>
+                            <option value="الهندسة الصناعية">الهندسة الصناعية</option>
+                            <option value="الطب العام">الطب العام</option>
+                            <option value="طب الأسنان">طب الأسنان</option>
+                            <option value="الصيدلة">الصيدلة</option>
+                            <option value="التمريض">التمريض</option>
+                            <option value="الحقوق والقانون">الحقوق والقانون</option>
+                            <option value="التصميم الجرافيكي">التصميم الجرافيكي</option>
+                            <option value="الصحافة والإعلام">الصحافة والإعلام</option>
+                            <option value="الترجمة واللغات">الترجمة واللغات</option>
+                            <option value="العلوم التربوية">العلوم التربوية</option>
+                            <option value="الاقتصاد">الاقتصاد</option>
+                            <option value="العلوم السياسية">العلوم السياسية</option>
+                            <option value="الرياضيات">الرياضيات</option>
+                            <option value="الفيزياء">الفيزياء</option>
+                            <option value="الكيمياء">الكيمياء</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">مستوى الصعوبة</label>
+                        <select name="level" id="editQLevel" class="form-control" required>
+                            <option value="مبتدئ">مبتدئ</option>
+                            <option value="متوسط">متوسط</option>
+                            <option value="متقدم">متقدم</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-secondary no-toast" style="width: 100%;">حفظ التعديلات <i class="fa-solid fa-save"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/global.js') }}"></script>
+    <script>
+        document.getElementById('qCount').addEventListener('input', function() {
+            let count = parseInt(this.value);
+            if (isNaN(count) || count < 1) count = 1;
+            if (count > 30) count = 30;
+            
+            const container = document.getElementById('dynamicFieldsContainer');
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= count; i++) {
+                const box = document.createElement('div');
+                box.className = 'dynamic-q-box';
+                box.style.cssText = 'background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 15px;';
+                box.innerHTML = `
+                    <h4 style="margin-bottom: 10px; color: #475569; font-size: 14px;">السؤال رقم ${i}</h4>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <textarea name="question[]" class="form-control" rows="2" placeholder="نص السؤال..." required></textarea>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <textarea name="model_answer[]" class="form-control" rows="2" placeholder="الإجابة النموذجية..." required></textarea>
+                    </div>
+                `;
+                container.appendChild(box);
+            }
+        });
+
+        document.querySelectorAll('.edit-q-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('editQId').value = this.getAttribute('data-id');
+                document.getElementById('editQText').value = this.getAttribute('data-question');
+                document.getElementById('editQModelAnswer').value = this.getAttribute('data-model_answer');
+                document.getElementById('editQSpec').value = this.getAttribute('data-spec');
+                document.getElementById('editQLevel').value = this.getAttribute('data-level');
+                document.getElementById('editQuestionModal').style.display = 'flex';
+            });
+        });
+    </script>
+</body>
+</html>

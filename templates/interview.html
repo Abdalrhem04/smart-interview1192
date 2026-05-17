@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقابلة العمل - Smart Interview</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/global.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .interview-layout {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .video-section {
+            background: #0f172a;
+            border-radius: var(--radius);
+            padding: 20px;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .video-frame {
+            width: 100%;
+            border-radius: 8px;
+            background: #000;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+        .recording-indicator {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            width: 12px;
+            height: 12px;
+            background-color: var(--danger);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        .question-card {
+            border-top: 5px solid var(--primary);
+        }
+        .question-badge {
+            background: rgba(26, 86, 166, 0.1);
+            color: var(--primary);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        .controls-bar {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            justify-content: center;
+        }
+        .timer-display {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-dark);
+            text-align: center;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        .btn-success:hover {
+            background-color: #059669;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container" style="justify-content: center;">
+            <a href="/" class="logo" style="text-decoration: none; display: inline-flex; align-items: center; direction: ltr; gap: 6px;">
+                <i class="fa-solid fa-laptop-code"></i> Smart <span>Interview</span>
+            </a>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="interview-layout">
+            <div class="video-section">
+                <div class="recording-indicator" id="recIndicator">
+                    <div class="dot"></div> REC
+                </div>
+                <video id="userVideo" class="video-frame" autoplay muted playsinline></video>
+                <div class="controls-bar">
+                    {% if questions %}
+                    <button class="btn btn-primary" id="startBtn">
+                        <i class="fa-solid fa-circle-play"></i> بدء الإجابة
+                    </button>
+                    <button class="btn btn-danger" id="stopBtn" style="display: none;">
+                        <i class="fa-solid fa-square"></i> إنهاء التسجيل
+                    </button>
+                    <button class="btn btn-secondary" id="nextBtn" style="display: none;">
+                        السؤال التالي <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    {% else %}
+                    <a href="/dashboard" class="btn btn-outline">العودة للوحة التحكم</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card question-card">
+                <span class="question-badge">سؤال المقابلة</span>
+                {% if questions %}
+                <h2 id="qText" style="font-size: 1.4rem; margin-bottom: 10px; line-height: 1.5;">
+                    جاري تحميل السؤال...
+                </h2>
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                    <i class="fa-solid fa-layer-group"></i> سؤال <span id="qIndex">1</span> من {{ questions|length }}
+                </div>
+                {% else %}
+                <h2 style="font-size: 1.4rem; margin-bottom: 15px; line-height: 1.5; color: var(--danger);">
+                    "عذراً، لا توجد أسئلة متاحة لتخصصك في البنك حالياً."
+                </h2>
+                {% endif %}
+                <p style="font-size: 0.9rem;">تلميح: استخدم أسلوب STAR (الموقف، المهمة، الإجراء، النتيجة) لترتيب إجابتك.</p>
+                <hr style="border:0; border-top: 1px solid var(--border-color); margin: 20px 0;">
+                
+                <div class="form-group" style="margin-top: 15px;">
+                    <label class="form-label" style="color: var(--secondary); font-weight: bold;"><i class="fa-solid fa-microchip"></i> محاكاة معالجة الصوت واستخراج النص (للمناقشة):</label>
+                    <select id="demoMatchMode" class="form-control" style="background: #fff; border: 1px solid var(--secondary); cursor: pointer;">
+                        <option value="exact">محاكاة: الإجابة مطابقة تماماً للإجابة النموذجية (النتيجة 70 - 75)</option>
+                        <option value="extra">محاكاة: الإجابة نموذجية وشاملة مع إضافات (النتيجة 75 - 80)</option>
+                        <option value="different" selected>محاكاة: الإجابة خاطئة أو غير مطابقة (النتيجة 20 - 40)</option>
+                    </select>
+                </div>
+
+                <div class="timer-display" id="timer">01:00</div>
+                <p style="text-align: center; font-size: 0.85rem; margin-bottom: 20px;">الحد الأقصى للإجابة هو دقيقة واحدة</p>
+                
+                <form action="/interview" method="POST" id="interviewForm" enctype="multipart/form-data" style="display: none;">
+                    <input type="hidden" name="submit_interview" value="1">
+                    <input type="file" name="video_blob" id="videoBlobInput" style="display: none;">
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/global.js') }}"></script>
+    <script>
+        const video = document.getElementById('userVideo');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const recIndicator = document.getElementById('recIndicator');
+        const timerDisplay = document.getElementById('timer');
+        const qText = document.getElementById('qText');
+        const qIndex = document.getElementById('qIndex');
+        const interviewForm = document.getElementById('interviewForm');
+
+        const qs = {{ questions|tojson|safe if questions else '[]' }};
+        let currentIndex = 0;
+        let mediaRecorder;
+        let recordedChunks = [];
+        let timeLeft = 60;
+        let timerInterval;
+
+        if (qs.length > 0) {
+            qText.innerText = qs[currentIndex].text;
+        }
+
+        navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+            .then(stream => {
+                video.srcObject = stream;
+                let options = { mimeType: 'video/webm;codecs=vp8,opus' };
+                if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                    options = { mimeType: 'video/webm' };
+                }
+                mediaRecorder = new MediaRecorder(stream, options);
+
+                mediaRecorder.ondataavailable = function(e) {
+                    if (e.data.size > 0) {
+                        recordedChunks.push(e.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    stopBtn.style.display = 'none';
+                    if (currentIndex < qs.length - 1) {
+                        nextBtn.style.display = 'inline-flex';
+                        nextBtn.innerHTML = 'السؤال التالي <i class="fa-solid fa-arrow-left"></i>';
+                    } else {
+                        nextBtn.style.display = 'inline-flex';
+                        nextBtn.classList.remove('btn-secondary');
+                        nextBtn.classList.add('btn-success');
+                        nextBtn.innerHTML = 'إنهاء المقابلة <i class="fa-solid fa-check"></i>';
+                    }
+                };
+            })
+            .catch(err => {
+                alert('يرجى السماح بالوصول للكاميرا لبدء المقابلة.');
+            });
+
+        function updateTimer() {
+            let seconds = timeLeft % 60;
+            let formatted = `00:${seconds < 10 ? '0' : ''}${seconds}`;
+            if (timerDisplay) timerDisplay.innerText = formatted;
+        }
+
+        if (startBtn) {
+            startBtn.addEventListener('click', () => {
+                if (mediaRecorder && mediaRecorder.state === "inactive") {
+                    mediaRecorder.start();
+                    startBtn.style.display = 'none';
+                    stopBtn.style.display = 'inline-flex';
+                    recIndicator.style.display = 'flex';
+
+                    timerInterval = setInterval(() => {
+                        timeLeft--;
+                        updateTimer();
+                        if (timeLeft <= 0) {
+                            stopRecording();
+                        }
+                    }, 1000);
+                }
+            });
+        }
+
+        if (stopBtn) {
+            stopBtn.addEventListener('click', stopRecording);
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state === "recording") {
+                mediaRecorder.stop();
+            }
+            clearInterval(timerInterval);
+            recIndicator.style.display = 'none';
+            timeLeft = 60;
+            updateTimer();
+        }
+
+        if (nextBtn) {
+            nextBtn.addEventListener('click', () => {
+                if (currentIndex < qs.length - 1) {
+                    currentIndex++;
+                    qText.innerText = qs[currentIndex].text;
+                    if (qIndex) qIndex.innerText = currentIndex + 1;
+                    
+                    nextBtn.style.display = 'none';
+                    startBtn.style.display = 'inline-flex';
+                    startBtn.innerHTML = '<i class="fa-solid fa-circle-play"></i> بدء إجابة السؤال';
+                } else {
+                    nextBtn.disabled = true;
+                    nextBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ وتحليل النص...';
+                    
+                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                    const file = new File([blob], "interview_video.webm", { type: 'video/webm' });
+                    
+                    const dataTransfer = new DataTransfer();
+                    dataTransfer.items.add(file);
+                    document.getElementById('videoBlobInput').files = dataTransfer.files;
+
+                    const matchModeInput = document.createElement('input');
+                    matchModeInput.type = 'hidden';
+                    matchModeInput.name = 'match_mode';
+                    matchModeInput.value = document.getElementById('demoMatchMode').value;
+                    interviewForm.appendChild(matchModeInput);
+
+                    const tracks = video.srcObject.getTracks();
+                    tracks.forEach(track => track.stop());
+                    
+                    setTimeout(() => {
+                        interviewForm.submit();
+                    }, 1000);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
